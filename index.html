@@ -70,7 +70,7 @@ dl{display:grid;grid-template-columns:130px 1fr;gap:8px 12px;margin:0}dt{color:v
  <a class="logo" href="#list"><span id="lg"></span>Мои заказы</a>
  <a class="lk" data-r="list" href="#list" id="n1"></a><a class="lk" data-r="stats" href="#stats" id="n2"></a><a class="lk" data-r="works" href="#works" id="n3"></a><a class="lk" data-r="price" href="#price" id="n4"></a><a class="lk" data-r="new" href="#new" id="n5" style="background:var(--ac);color:#fff"></a>
  <div class="cur"><div class="seg"><button data-cv="USD">USD</button><button data-cv="UAH">UAH</button></div>
- <div class="rate"><span>Курс</span><input id="rate" type="number" step="0.01" min="0" title="Курс доллара к гривне"></div></div>
+ <div class="rate"><span>Курс</span><input id="rate" type="number" step="0.01" min="0" title="Курс доллара к гривне"><button class="btn" id="ra" style="padding:4px 8px;font-size:12px" title="Включить автообновление курса">Авто</button></div></div>
 </div></header>
 <main id="app"></main>
 <nav class="tabs" id="tabs"></nav>
@@ -181,8 +181,14 @@ document.getElementById("lg").innerHTML=ic("logo");
 document.getElementById("tabs").innerHTML=[["list","list","Заказы"],["stats","chart","Аналитика"],["new","plus","Новый"],["works","work","Работы"],["price","tag","Прайс"]].map(function(x){return'<a data-r="'+x[0]+'" href="#'+x[0]+'"'+(x[0]==="new"?' class="add"':'')+'>'+ic(x[1],22)+x[2]+'</a>'}).join("");
 document.getElementById("n5").innerHTML=ic("plus",16)+"Новый заказ";
 document.querySelectorAll("[data-cv]").forEach(function(b){b.onclick=function(){S.cv=b.dataset.cv;sv("cfg",S);refresh()}});
-document.getElementById("rate").onchange=function(){var v=parseFloat(this.value);if(v>0){S.rate=v;S.rateDate=new Date().toLocaleDateString("ru-RU")+", вручную";sv("cfg",S)}refresh()};
-window.addEventListener("hashchange",route);curUI();route();
+document.getElementById("rate").onchange=function(){var v=parseFloat(this.value);if(v>0){S.auto=false;S.rate=v;S.rateDate=new Date().toLocaleDateString("ru-RU")+", вручную";sv("cfg",S)}refresh()};
+function fetchRate(){
+if(S.auto===false)return;
+function set(r,src){if(!(r>0))return;r=Math.round(r*100)/100;var ch=Math.abs(r-S.rate)>=0.005;S.rate=r;S.rateDate=new Date().toLocaleString("ru-RU")+", "+src+" (авто)";sv("cfg",S);if(ch)refresh();else curUI()}
+fetch("https://bank.gov.ua/NBUStatService/v1/statdirectory/exchange?valcode=USD&json").then(function(r){return r.json()}).then(function(d){set(d[0].rate,"НБУ")}).catch(function(){
+fetch("https://open.er-api.com/v6/latest/USD").then(function(r){return r.json()}).then(function(d){set(d.rates.UAH,"open.er-api.com")}).catch(function(){})})}
+document.getElementById("ra").onclick=function(){S.auto=true;sv("cfg",S);fetchRate()};
+window.addEventListener("hashchange",route);curUI();route();fetchRate();setInterval(fetchRate,30*60*1000);
 </script>
 </body>
 </html>
