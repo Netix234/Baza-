@@ -58,9 +58,20 @@ dl{display:grid;grid-template-columns:130px 1fr;gap:8px 12px;margin:0}dt{color:v
 .mb{background:var(--card);color:var(--tx);border:1px solid var(--bd);border-radius:14px;padding:16px;width:100%;max-width:520px;max-height:100%;overflow:auto;box-shadow:0 12px 40px rgba(0,0,0,.3);animation:up .3s cubic-bezier(.2,.8,.2,1) both}
 .mh{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}.mh b{font-size:17px}
 .chart .ax{stroke:var(--mut)}.chart .ln{fill:none;stroke-width:3;stroke-linejoin:round;stroke-linecap:round;stroke-dasharray:4000;animation:draw 1.1s cubic-bezier(.2,.8,.2,1) both}.chart .l1{stroke:#ff0000}.chart .l2{stroke:#ffb6b6}@keyframes draw{from{stroke-dashoffset:4000}}
+.call{cursor:pointer;display:grid;grid-template-columns:1.2fr 1fr auto;gap:14px;align-items:center;padding:12px 16px;background:var(--card);border:1px solid var(--bd);border-radius:14px;margin-bottom:8px;box-shadow:var(--sh);animation:up .45s both;animation-delay:calc(var(--i)*40ms)}
+.call:hover{transform:translateY(-2px);border-color:var(--ac)}.call small{color:var(--mut);display:block;word-break:break-word}
+.cs{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;color:#fff;font:inherit;font-size:13px;font-weight:600;padding:6px 10px 6px 14px;border-radius:99px;cursor:pointer;white-space:nowrap;min-width:112px;transition:.2s}.cs:hover{opacity:.85}.cs.g{background:var(--ok)}.cs.r{background:var(--er)}
+.ctabs{display:flex;gap:8px;margin-bottom:14px}.ctab{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;padding:10px 14px;border:1px solid var(--bd);border-radius:10px;background:var(--card);color:var(--mut);font-weight:600;transition:.2s}.ctab:hover{border-color:var(--ac);color:var(--ac)}.ctab.on{background:var(--ac);border-color:var(--ac);color:#fff}.ctab.on .tag{background:rgba(255,255,255,.2);color:#fff}
+.smenu{position:fixed;z-index:70;background:var(--card);border:1px solid var(--bd);border-radius:12px;box-shadow:0 8px 28px rgba(0,0,0,.25);padding:4px;min-width:150px;animation:fade .15s both}
+.smenu button{display:flex;align-items:center;gap:8px;width:100%;border:0;background:none;color:var(--tx);font:inherit;padding:9px 12px;border-radius:8px;cursor:pointer;text-align:left}.smenu button:hover,.smenu button.on{background:var(--ac2)}
+.smenu i{width:10px;height:10px;border-radius:50%}.smenu i.g{background:var(--ok)}.smenu i.r{background:var(--er)}
+.mcall{display:none}
+@media(min-width:1200px){.nav{max-width:1200px}.lk,#n5{white-space:nowrap}}
 .tabs{display:none}
 @media(max-width:760px){
  .cols,.g2{grid-template-columns:1fr}.lk{display:none}.nav{flex-wrap:wrap}.logo{margin-right:auto}
+ .call{grid-template-columns:1fr auto}.call>.cl{grid-row:2;grid-column:1/3}.call>.cl:empty{display:none}
+ .mcall{display:flex;align-items:center;gap:6px;padding:6px 10px;border-radius:8px;color:var(--mut);font-size:14px}.mcall.on{background:var(--ac2);color:var(--ac);font-weight:600}
  .row{grid-template-columns:1fr auto}.row>:nth-child(2){grid-row:2;grid-column:1/3}
  main{padding-bottom:96px}dl{grid-template-columns:100px 1fr}.rate span{display:none}
  .tabs{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--card);border-top:1px solid var(--bd);padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px))}
@@ -72,15 +83,15 @@ dl{display:grid;grid-template-columns:130px 1fr;gap:8px 12px;margin:0}dt{color:v
 </head>
 <body>
 <header><div class="nav">
- <a class="logo" href="#list"><span id="lg"></span>Мои заказы</a>
- <a class="lk" data-r="list" href="#list" id="n1"></a><a class="lk" data-r="stats" href="#stats" id="n2"></a><a class="lk" data-r="works" href="#works" id="n3"></a><a class="lk" data-r="price" href="#price" id="n4"></a><a class="lk" data-r="new" href="#new" id="n5" style="background:var(--ac);color:#fff"></a>
+ <a class="logo" href="#list"><span id="lg"></span>Мои заказы</a><a class="mcall" data-r="calls" href="#calls" id="mc"></a>
+ <a class="lk" data-r="list" href="#list" id="n1"></a><a class="lk" data-r="stats" href="#stats" id="n2"></a><a class="lk" data-r="works" href="#works" id="n3"></a><a class="lk" data-r="calls" href="#calls" id="n6"></a><a class="lk" data-r="price" href="#price" id="n4"></a><a class="lk" data-r="new" href="#new" id="n5" style="background:var(--ac);color:#fff"></a>
  <div class="cur"><div class="seg"><button data-cv="USD">USD</button><button data-cv="UAH">UAH</button></div>
  <div class="rate"><span>Курс</span><input id="rate" type="number" step="0.01" min="0" title="Курс доллара к гривне"><button class="btn" id="ra" style="padding:4px 8px;font-size:12px" title="Включить автообновление курса">Авто</button></div></div>
 </div></header>
 <main id="app"></main>
 <nav class="tabs" id="tabs"></nav>
 <script>
-var IC={logo:'<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>',list:'<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',chart:'<path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/>',work:'<rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/>',tag:'<path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1"/>',plus:'<path d="M12 5v14M5 12h14"/>',alert:'<path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/>',ext:'<path d="M15 3h6v6M10 14L21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>',back:'<path d="M19 12H5M12 19l-7-7 7-7"/>',left:'<path d="M15 18l-6-6 6-6"/>',right:'<path d="M9 18l6-6-6-6"/>',x:'<path d="M18 6L6 18M6 6l12 12"/>'};
+var IC={logo:'<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>',list:'<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',chart:'<path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/>',work:'<rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/>',tag:'<path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1"/>',plus:'<path d="M12 5v14M5 12h14"/>',alert:'<path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/>',ext:'<path d="M15 3h6v6M10 14L21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>',back:'<path d="M19 12H5M12 19l-7-7 7-7"/>',left:'<path d="M15 18l-6-6 6-6"/>',right:'<path d="M9 18l6-6-6-6"/>',x:'<path d="M18 6L6 18M6 6l12 12"/>',chev:'<path d="M6 9l6 6 6-6"/>',phone:'<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/>'};
 function ic(n,s){s=s||18;return '<svg width="'+s+'" height="'+s+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+IC[n]+'</svg>'}
 var DEF={cv:"USD",rate:45.15,rateDate:"10.12.2026, курс НБУ",perPage:30,incl:1,urgent:30,
 types:"Лендинг | 150\nСайт-визитка | 250\nКорпоративный сайт | 500\nИнтернет-магазин | 900\nВеб-приложение | 1500",
@@ -89,7 +100,7 @@ var ST=["Новый","В работе","На проверке","Готов","О�
 function ld(k,d){try{var v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}}
 function sv(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){alert("Не удалось сохранить данные в браузере")}}
 function mk(t){var d=new Date(t);return d.getFullYear()*12+d.getMonth()}
-var S=Object.assign({},DEF,ld("cfg",{})),O=ld("orders",[]),W=ld("works",[]),selK=mk(Date.now());
+var S=Object.assign({},DEF,ld("cfg",{})),O=ld("orders",[]),W=ld("works",[]),C=ld("calls",[]),selK=mk(Date.now());
 var app=document.getElementById("app");
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function money(n){var u=S.cv==="UAH";return Math.round(u?n*S.rate:n).toLocaleString("ru-RU")+(u?" ₴":" $")}
@@ -199,17 +210,51 @@ function ok(){b.textContent="Скопировано ✓";setTimeout(function(){b
 function fb(){t.select();try{document.execCommand("copy")}catch(e){}ok()}
 if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t.value).then(ok,fb);else fb()}}
 
+function closeSM(){var m=document.getElementById("smenu");if(m)m.remove()}
+function statusMenu(btn,c,cb){closeSM();var r=btn.getBoundingClientRect(),m=document.createElement("div");m.id="smenu";m.className="smenu";
+m.innerHTML=[0,1].map(function(v){return'<button data-v="'+v+'" class="'+(!!c.called===!!v?'on':'')+'"><i class="'+(v?'r':'g')+'"></i>'+(v?'Звонил':'Не звонил')+'</button>'}).join("");
+document.body.appendChild(m);var w=m.offsetWidth;m.style.top=(r.bottom+6)+"px";m.style.left=Math.max(8,Math.min(window.innerWidth-w-8,r.right-w))+"px";
+m.onclick=function(e){var b=e.target.closest("button");if(!b)return;var v=b.dataset.v==="1";if(v!==!!c.called){c.called=v;if(v)c.calledAt=Date.now();else delete c.calledAt;sv("calls",C)}m.remove();cb()};
+setTimeout(function(){document.addEventListener("click",function f(e){if(!m.contains(e.target)){m.remove();document.removeEventListener("click",f)}});window.addEventListener("scroll",function g(){m.remove();window.removeEventListener("scroll",g)},{passive:true})},0)}
+function stBtn(c){return'<button class="cs '+(c.called?'r':'g')+'" data-st="'+c.id+'">'+(c.called?'Звонил':'Не звонил')+ic("chev",14)+'</button>'}
+function findC(id){return C.filter(function(x){return x.id===id})[0]}
+function telh(p){return String(p).replace(/[^\d+]/g,"")}
+function dt(t){return new Date(t).toLocaleString("ru-RU",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"})}
+function addCallModal(done){
+modal("Добавить звонок",'<label>Номер телефона</label><input id="cp" type="tel" placeholder="+380 ..."><label>Ссылка на сайт (если есть)</label><input id="cu" placeholder="example.com"><label>Описание</label><textarea id="cd"></textarea><br><button class="btn p" id="ca">'+ic("plus",16)+' Добавить</button>');
+document.getElementById("cp").focus();
+document.getElementById("ca").onclick=function(){var p=$v("cp").trim();if(!p){alert("Введите номер телефона");return}C.push({id:Date.now().toString(36),phone:p,url:$v("cu").trim(),desc:$v("cd").trim(),called:false,created:Date.now()});sv("calls",C);closeModal();done()}}
+
+function viewCalls(k){
+k=k?1:0;
+function cnt(v){return C.filter(function(c){return!!c.called===!!v}).length}
+show('<h1>Звонки</h1><div class="ctabs"><a class="ctab'+(k?'':' on')+'" href="#calls">Не звонил <span class="tag" id="c0n">'+cnt(0)+'</span></a><a class="ctab'+(k?' on':'')+'" href="#calls-done">Звонил <span class="tag" id="c1n">'+cnt(1)+'</span></a></div><div class="tools"><button class="btn p sm" id="cadd">'+ic("plus",16)+' Добавить звонок</button></div><div id="cl"></div>');
+function rowC(c,i){return'<div class="call" style="--i:'+i+'" data-o="'+c.id+'"><div class="ci"><b>'+esc(c.phone)+'</b>'+(c.desc?'<small>'+esc(c.desc)+'</small>':'')+'</div><div class="cl">'+(norm(c.url)?lnk(c.url):'')+'</div>'+stBtn(c)+'</div>'}
+function draw(){var l=C.filter(function(c){return!!c.called===!!k});
+document.getElementById("cl").innerHTML=l.length?l.map(rowC).join(""):'<div class="empty">'+(k?'Пока никому не звонил':'Нет номеров. Нажмите «Добавить звонок».')+'</div>';
+document.getElementById("c0n").textContent=cnt(0);document.getElementById("c1n").textContent=cnt(1);
+app.querySelectorAll(".call").forEach(function(r){r.onclick=function(e){if(e.target.closest("a,button"))return;go("call-"+r.dataset.o)}});
+app.querySelectorAll("[data-st]").forEach(function(b){b.onclick=function(e){e.stopPropagation();statusMenu(b,findC(b.dataset.st),draw)}})}
+document.getElementById("cadd").onclick=function(){addCallModal(function(){if(k)go("calls");else viewCalls(0)})};
+draw()}
+
+function viewCall(id){
+var c=findC(id);if(!c)return go("calls");
+show('<p><a href="#'+(c.called?'calls-done':'calls')+'">'+ic("back",16)+' Ко всем звонкам</a></p><h1>'+esc(c.phone)+' '+stBtn(c)+'</h1><div class="card"><h2>Информация</h2><dl><dt>Телефон</dt><dd><a href="tel:'+esc(telh(c.phone))+'">'+esc(c.phone)+'</a></dd><dt>Сайт</dt><dd>'+lnk(c.url)+'</dd><dt>Описание</dt><dd>'+esc(c.desc||"—")+'</dd><dt>Статус</dt><dd>'+(c.called?'Звонил':'Не звонил')+'</dd><dt>Добавлен</dt><dd>'+dt(c.created)+'</dd>'+(c.called&&c.calledAt?'<dt>Звонил</dt><dd>'+dt(c.calledAt)+'</dd>':'')+'</dl></div><a class="btn p" href="tel:'+esc(telh(c.phone))+'">'+ic("phone",16)+' Позвонить</a> <button class="btn d" id="cdel">Удалить</button>');
+document.querySelector("[data-st]").onclick=function(e){statusMenu(e.currentTarget,c,function(){viewCall(id)})};
+var b=document.getElementById("cdel");b.onclick=function(){if(b.dataset.s){C=C.filter(function(x){return x.id!==id});sv("calls",C);go(c.called?"calls-done":"calls")}else{b.dataset.s=1;b.textContent="Точно удалить?"}}}
+
 function viewPrice(){
 show('<h1>Прайс-лист</h1><div class="card"><p style="color:var(--mut);margin-top:0">Цены вводятся в долларах, по одной позиции в строке: «Название | цена». Старые заказы сохраняют свою цену.</p><label>Типы сайтов</label><textarea id="pt" style="min-height:130px">'+esc(S.types)+'</textarea><label>Дополнительные функции</label><textarea id="pf" style="min-height:170px">'+esc(S.feats)+'</textarea><div class="g2"><div><label>Цена за доп. страницу, USD</label><input id="pp" type="number" value="'+S.perPage+'"></div><div><label>Страниц входит в цену типа</label><input id="pi" type="number" value="'+S.incl+'"></div><div><label>Наценка за срочность, %</label><input id="pu" type="number" value="'+S.urgent+'"></div></div><br><button class="btn p" id="ps">Сохранить прайс</button></div>');
 document.getElementById("ps").onclick=function(){S.perPage=parseFloat($v("pp"))||0;S.incl=parseInt($v("pi"))||1;S.urgent=parseFloat($v("pu"))||0;S.types=$v("pt");S.feats=$v("pf");sv("cfg",S);go("list")}}
 
 function setNav(r){document.querySelectorAll("[data-r]").forEach(function(a){a.classList.toggle("on",a.dataset.r===r)})}
-function route(){closeModal();window.__upd=null;var h=location.hash.slice(1)||"list",r="list";window.scrollTo(0,0);
-if(h==="new"){r="new";viewForm()}else if(h==="price"){r="price";viewPrice()}else if(h==="stats"){r="stats";viewStats()}else if(h==="works"){r="works";viewWorks()}else if(h.indexOf("order-")===0)viewOrder(h.slice(6));else if(h.indexOf("edit-")===0)viewForm(h.slice(5));else viewList();setNav(r)}
+function route(){closeModal();closeSM();window.__upd=null;var h=location.hash.slice(1)||"list",r="list";window.scrollTo(0,0);
+if(h==="new"){r="new";viewForm()}else if(h==="price"){r="price";viewPrice()}else if(h==="stats"){r="stats";viewStats()}else if(h==="works"){r="works";viewWorks()}else if(h==="calls"||h==="calls-done"){r="calls";viewCalls(h==="calls-done")}else if(h.indexOf("call-")===0){r="calls";viewCall(h.slice(5))}else if(h.indexOf("order-")===0)viewOrder(h.slice(6));else if(h.indexOf("edit-")===0)viewForm(h.slice(5));else viewList();setNav(r)}
 function curUI(){document.querySelectorAll("[data-cv]").forEach(function(b){b.classList.toggle("on",b.dataset.cv===S.cv)});document.getElementById("rate").value=S.rate;document.getElementById("rate").title="Курс на "+S.rateDate}
 function refresh(){curUI();if(window.__upd)window.__upd();else route()}
-document.getElementById("lg").innerHTML=ic("logo");
-[["n1","list","Заказы"],["n2","stats","Аналитика"],["n3","works","Мои работы"],["n4","price","Прайс"]].forEach(function(x){document.getElementById(x[0]).innerHTML=ic(x[1]==="list"?"list":x[1]==="stats"?"chart":x[1]==="works"?"work":"tag",16)+x[2]});
+document.getElementById("lg").innerHTML=ic("logo");document.getElementById("mc").innerHTML=ic("phone",16)+"Звонки";
+[["n1","list","Заказы"],["n2","stats","Аналитика"],["n3","works","Мои работы"],["n6","calls","Звонки"],["n4","price","Прайс"]].forEach(function(x){document.getElementById(x[0]).innerHTML=ic(x[1]==="calls"?"phone":x[1]==="list"?"list":x[1]==="stats"?"chart":x[1]==="works"?"work":"tag",16)+x[2]});
 document.getElementById("tabs").innerHTML=[["list","list","Заказы"],["stats","chart","Аналитика"],["new","plus","Новый"],["works","work","Работы"],["price","tag","Прайс"]].map(function(x){return'<a data-r="'+x[0]+'" href="#'+x[0]+'"'+(x[0]==="new"?' class="add"':'')+'>'+ic(x[1],22)+x[2]+'</a>'}).join("");
 document.getElementById("n5").innerHTML=ic("plus",16)+"Новый заказ";
 document.querySelectorAll("[data-cv]").forEach(function(b){b.onclick=function(){S.cv=b.dataset.cv;sv("cfg",S);refresh()}});
