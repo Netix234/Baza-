@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>Заказы на сайты</title>
 <meta name="claude:search" content="CRM для веб-разработчика: заказы на сайты с пожеланиями клиентов, автоматический расчёт стоимости, переключение USD и UAH, подсветка горящих сроков, аналитика прибыли по месяцам с графиком, портфолио сделанных сайтов и редактируемый прайс. Адаптирована под телефон.">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#4f46e5">
 <meta name="mobile-web-app-capable" content="yes">
@@ -85,6 +85,12 @@ dl{display:grid;grid-template-columns:130px 1fr;gap:8px 12px;margin:0}dt{color:v
  .tabs a{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;color:var(--mut);padding:4px 0;border-radius:10px;transition:.2s}.tabs a.on{color:var(--ac)}
  .tabs a.add{color:#fff}.tabs a.add svg{background:var(--ac);border-radius:50%;padding:7px;width:38px;height:38px;margin-top:-18px;box-shadow:0 4px 12px rgba(79,70,229,.45)}
 }
+html,body{overscroll-behavior:none;-webkit-text-size-adjust:100%;touch-action:manipulation}
+@media(max-width:760px){
+ .ctabs{gap:6px}.ctab{flex-direction:column;gap:2px;padding:8px 4px;min-width:0;font-size:13px;text-align:center;line-height:1.25}
+ #cn,#cc,#cp,#cu,#cd{font-size:16px}
+ .call{padding:12px}.call small{overflow-wrap:anywhere}
+}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -104,7 +110,7 @@ var DEF={cv:"USD",rate:45.15,rateDate:"10.12.2026, курс НБУ",perPage:30,i
 types:"Лендинг | 150\nСайт-визитка | 250\nКорпоративный сайт | 500\nИнтернет-магазин | 900\nВеб-приложение | 1500",
 feats:"Адаптивная вёрстка | 80\nФорма обратной связи | 40\nАдмин-панель | 300\nОнлайн-оплата | 200\nМультиязычность | 150\nSEO-оптимизация | 120\nАнимации | 100\nДомен и хостинг | 50"};
 var ST=["Новый","В работе","На проверке","Готов","Оплачен"],MN=["янв","фев","мар","апр","май","июн","июл","авг","сен","окт","ноя","дек"],MF=["Январь","Февраль","Март","Апрель","Май","Июнь","Июль","Август","Сентябрь","Октябрь","Ноябрь","Декабрь"];
-var SB_URL="https://rqrwhblncfglgeicerkp.supabase.co",SB_KEY="sb_publishable_EclaGoOLpUlXcgksV54Jfw_2IdLf8U8",SB_DOM="@baza.app";
+var SB_URL="https://rqrwhblncfglgeicerkp.supabase.co",SB_KEY="sb_publishable_EclaGoOLpUlXcgksV54Jfw_2IdLf8U8";
 var PFX="",U=null,SES=null,DIRTY={},busy=false;
 function ld(k,d){try{var v=localStorage.getItem(PFX+k);return v?JSON.parse(v):d}catch(e){return d}}
 function sv(k,v){try{localStorage.setItem(PFX+k,JSON.stringify(v))}catch(e){alert("Не удалось сохранить данные в браузере")}if(U){DIRTY[k]=Date.now();sdirty();flush()}}
@@ -279,38 +285,37 @@ document.getElementById("ra").onclick=function(){S.auto=true;sv("cfg",S);fetchRa
 
 /* ===== Аккаунты и база данных (Supabase) ===== */
 function sdirty(){try{localStorage.setItem(PFX+"__dirty",JSON.stringify(DIRTY))}catch(e){}}
-function sbH(t){var h={"apikey":SB_KEY,"Content-Type":"application/json"};if(t)h.Authorization="Bearer "+t;return h}
-function sbAuth(path,body){return fetch(SB_URL+"/auth/v1/"+path,{method:"POST",headers:sbH(),body:JSON.stringify(body)}).catch(function(e){e.net=true;throw e}).then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.msg||j.error_description||j.message||j.error||"error");return j})})}
-function sbRest(method,path,body,pref){return tok().then(function(t){var h=sbH(t);if(pref)h.Prefer=pref;return fetch(SB_URL+"/rest/v1/"+path,{method:method,headers:h,body:body?JSON.stringify(body):undefined})}).then(function(r){return r.text().then(function(x){if(!r.ok)throw new Error(x);return x?JSON.parse(x):null})})}
-function saveSes(j,rem){SES={access_token:j.access_token,refresh_token:j.refresh_token,expires_at:j.expires_at||Math.floor(Date.now()/1000)+(j.expires_in||3600),uid:(j.user&&j.user.id)||(SES&&SES.uid),rem:!!rem};
-var a=rem?localStorage:sessionStorage,b=rem?sessionStorage:localStorage;try{a.setItem("sb_sess",JSON.stringify(SES));b.removeItem("sb_sess")}catch(e){}}
+function rpc(fn,body){return fetch(SB_URL+"/rest/v1/rpc/"+fn,{method:"POST",headers:{"apikey":SB_KEY,"Content-Type":"application/json"},body:JSON.stringify(body||{})}).catch(function(e){e.net=true;throw e}).then(function(r){return r.text().then(function(x){var j=null;try{j=x?JSON.parse(x):null}catch(e){}if(!r.ok)throw new Error((j&&(j.message||j.error))||"error");return j})})}
+function saveSes(j,rem){SES={token:j.token,uid:j.uid,rem:!!rem};var a=rem?localStorage:sessionStorage,b=rem?sessionStorage:localStorage;try{a.setItem("sb_sess",JSON.stringify(SES));b.removeItem("sb_sess")}catch(e){}}
 function clearSes(){SES=null;try{localStorage.removeItem("sb_sess");sessionStorage.removeItem("sb_sess")}catch(e){}}
-function tok(){if(SES.expires_at*1000-Date.now()>60000)return Promise.resolve(SES.access_token);return sbAuth("token?grant_type=refresh_token",{refresh_token:SES.refresh_token}).then(function(j){saveSes(j,SES.rem);return SES.access_token})}
 function flush(){if(!U||busy)return;var ks=Object.keys(DIRTY);if(!ks.length)return;busy=true;var snap={};
-var rows=ks.map(function(k){snap[k]=DIRTY[k];return{user_id:U,key:k,value:ld(k,null),updated_at:new Date().toISOString()}});
-sbRest("POST","user_data?on_conflict=user_id,key",rows,"resolution=merge-duplicates,return=minimal").then(function(){ks.forEach(function(k){if(DIRTY[k]===snap[k])delete DIRTY[k]});sdirty();busy=false;if(Object.keys(DIRTY).length)flush()},function(){busy=false})}
-function pull(){return sbRest("GET","user_data?select=key,value").then(function(rows){rows=rows||[];
+var rows=ks.map(function(k){snap[k]=DIRTY[k];return{key:k,value:ld(k,null)}});
+rpc("app_push",{p_token:SES.token,p_rows:rows}).then(function(){ks.forEach(function(k){if(DIRTY[k]===snap[k])delete DIRTY[k]});sdirty();busy=false;if(Object.keys(DIRTY).length)flush()},function(e){busy=false;if(e&&/bad_session/.test(e.message))dropSes()})}
+function pull(){return rpc("app_pull",{p_token:SES.token}).then(function(rows){rows=rows||[];
 if(!rows.length&&!localStorage.getItem("baza_migrated")){["cfg","orders","works","calls"].forEach(function(k){var v=localStorage.getItem(k);if(v){try{localStorage.setItem(PFX+k,v);DIRTY[k]=Date.now()}catch(e){}}});localStorage.setItem("baza_migrated","1");sdirty()}
 rows.forEach(function(r){if(!DIRTY[r.key]&&r.value!==null)try{localStorage.setItem(PFX+r.key,JSON.stringify(r.value))}catch(e){}})})}
 function loadAll(){S=Object.assign({},DEF,ld("cfg",{}));O=ld("orders",[]);W=ld("works",[]);C=ld("calls",[]);selK=mk(Date.now())}
+function dropSes(){clearSes();U=null;PFX="";DIRTY={};app.innerHTML="";showAuth()}
 function start(){U=SES.uid;PFX="u_"+U+"_";try{DIRTY=JSON.parse(localStorage.getItem(PFX+"__dirty")||"{}")}catch(e){DIRTY={}}
-(navigator.onLine?pull():Promise.resolve()).catch(function(){}).then(function(){loadAll();var a=document.getElementById("auth");if(a)a.remove();curUI();route();flush();fetchRate();if(!window.__iv)window.__iv=setInterval(fetchRate,30*60*1000)})}
-function errTxt(m){m=String(m||"").toLowerCase();return m.indexOf("invalid login")>-1?"Неверный логин или пароль":m.indexOf("already")>-1?"Такой логин уже занят":m.indexOf("password")>-1?"Пароль слишком короткий (минимум 6 символов)":m.indexOf("email")>-1?"Логин содержит недопустимые символы (используйте латиницу и цифры)":m.indexOf("rate limit")>-1||m.indexOf("too many")>-1?"Слишком много попыток, подождите немного":"Ошибка: "+m}
+function go2(){loadAll();var a=document.getElementById("auth");if(a)a.remove();curUI();route();flush();fetchRate();if(!window.__iv)window.__iv=setInterval(fetchRate,30*60*1000)}
+if(!navigator.onLine)return go2();
+pull().then(go2,function(e){if(e&&/bad_session/.test(e.message))dropSes();else go2()})}
+function errTxt(m){m=String(m||"");return m.indexOf("bad_credentials")>-1?"Неверный логин или пароль":m.indexOf("login_taken")>-1?"Такой логин уже занят":m.indexOf("too_many")>-1?"Слишком много попыток, подождите 15 минут":m.indexOf("bad_login")>-1?"Логин: от 3 до 40 символов":m.indexOf("bad_password")>-1?"Пароль слишком короткий (минимум 6 символов)":m.indexOf("app_register")>-1||m.indexOf("app_login")>-1||m.indexOf("PGRST")>-1||m.indexOf("Could not find")>-1?"База не настроена: выполните supabase.sql в Supabase":"Ошибка: "+m}
 function showAuth(){var a=document.getElementById("auth");if(a)a.remove();var reg=false;a=document.createElement("div");a.id="auth";a.style.cssText="position:fixed;inset:0;z-index:100;background:var(--bg);display:grid;place-items:center;padding:16px;overflow:auto";document.body.appendChild(a);
-function draw(){a.innerHTML='<form id="af" class="card" style="width:100%;max-width:360px;margin:0"><h1 style="display:flex;align-items:center;gap:10px;margin-bottom:6px"><span style="width:30px;height:30px;border-radius:8px;background:var(--ac);color:#fff;display:grid;place-items:center">'+ic("logo")+'</span>Мои заказы</h1><p style="color:var(--mut);margin:0 0 6px">'+(reg?'Создание аккаунта':'Вход в аккаунт')+'</p><label>Логин</label><input id="al" autocomplete="username" autocapitalize="none" required><label>Пароль</label><input id="ap" type="password" autocomplete="'+(reg?'new-password':'current-password')+'" required><label style="display:flex;align-items:center;gap:8px;color:var(--tx);cursor:pointer"><input id="ar" type="checkbox" style="width:auto;margin:0">Запомнить меня</label><div id="ae" style="color:var(--er);font-size:13px;min-height:20px;margin:8px 0 4px"></div><button class="btn p" id="ab" style="width:100%;justify-content:center">'+(reg?'Создать аккаунт':'Войти')+'</button><p style="text-align:center;margin:12px 0 0"><a href="#" id="at">'+(reg?'Уже есть аккаунт? Войти':'Нет аккаунта? Создать')+'</a></p></form>';
+function draw(){a.innerHTML='<style>#auth input{font-size:16px}</style><form id="af" class="card" style="width:100%;max-width:360px;margin:0"><h1 style="display:flex;align-items:center;gap:10px;margin-bottom:6px"><span style="width:30px;height:30px;border-radius:8px;background:var(--ac);color:#fff;display:grid;place-items:center">'+ic("logo")+'</span>Мои заказы</h1><p style="color:var(--mut);margin:0 0 6px">'+(reg?'Создание аккаунта':'Вход в аккаунт')+'</p><label>Логин</label><input id="al" autocomplete="username" autocapitalize="none" autocorrect="off" required><label>Пароль</label><input id="ap" type="password" autocomplete="'+(reg?'new-password':'current-password')+'" required><label style="display:flex;align-items:center;gap:8px;color:var(--tx);cursor:pointer"><input id="ar" type="checkbox" style="width:auto;margin:0">Запомнить меня</label><div id="ae" style="color:var(--er);font-size:13px;min-height:20px;margin:8px 0 4px"></div><button class="btn p" id="ab" style="width:100%;justify-content:center">'+(reg?'Создать аккаунт':'Войти')+'</button><p style="text-align:center;margin:12px 0 0"><a href="#" id="at">'+(reg?'Уже есть аккаунт? Войти':'Нет аккаунта? Создать')+'</a></p></form>';
 document.getElementById("at").onclick=function(e){e.preventDefault();reg=!reg;draw()};
 document.getElementById("af").onsubmit=function(e){e.preventDefault();var l=$v("al").trim().toLowerCase(),p=$v("ap"),rem=document.getElementById("ar").checked,er=document.getElementById("ae"),b=document.getElementById("ab");er.textContent="";
 if(SB_URL.indexOf("YOUR-PROJECT")>-1||SB_KEY.indexOf("YOUR-")>-1){er.textContent="Supabase не настроен: впишите SB_URL и SB_KEY в index.html";return}
-if(!l)return;if(p.length<6){er.textContent="Пароль слишком короткий (минимум 6 символов)";return}
-b.disabled=true;var em=l.indexOf("@")>-1?l:l+SB_DOM;
-sbAuth(reg?"signup":"token?grant_type=password",{email:em,password:p}).then(function(j){if(!j.access_token){b.disabled=false;er.textContent="В Supabase отключите подтверждение почты (Confirm email), см. supabase.sql";return}saveSes(j,rem);start()},function(x){b.disabled=false;er.textContent=x.net?"Нет соединения с сервером":errTxt(x.message)})};
+if(l.length<3){er.textContent="Логин: от 3 до 40 символов";return}if(p.length<6){er.textContent="Пароль слишком короткий (минимум 6 символов)";return}
+b.disabled=true;
+rpc(reg?"app_register":"app_login",{p_login:l,p_pass:p}).then(function(j){saveSes(j,rem);start()},function(x){b.disabled=false;er.textContent=x.net?"Нет соединения с сервером":errTxt(x.message)})};
 document.getElementById("al").focus()}
 draw()}
-function logout(){var fin=function(){clearSes();if(!Object.keys(DIRTY).length){["cfg","orders","works","calls","__dirty"].forEach(function(k){try{localStorage.removeItem(PFX+k)}catch(e){}})}U=null;PFX="";DIRTY={};app.innerHTML="";showAuth()};
-if(U&&Object.keys(DIRTY).length&&!busy){var ks=Object.keys(DIRTY);Promise.race([new Promise(function(r){flush();setTimeout(r,2500)})]).then(fin)}else fin()}
+function logout(){var fin=function(){var t=SES&&SES.token;if(t)rpc("app_logout",{p_token:t}).catch(function(){});clearSes();if(!Object.keys(DIRTY).length){["cfg","orders","works","calls","__dirty"].forEach(function(k){try{localStorage.removeItem(PFX+k)}catch(e){}})}U=null;PFX="";DIRTY={};app.innerHTML="";showAuth()};
+if(U&&Object.keys(DIRTY).length){flush();setTimeout(fin,2500)}else fin()}
 document.getElementById("lo").onclick=logout;
 function boot(){var s=null;try{s=JSON.parse(localStorage.getItem("sb_sess")||sessionStorage.getItem("sb_sess")||"null")}catch(e){}
-if(!s||!s.refresh_token||!s.uid)return showAuth();SES=s;tok().then(start,function(e){if(e&&e.net)start();else{clearSes();showAuth()}})}
+if(!s||!s.token||!s.uid)return showAuth();SES=s;start()}
 window.addEventListener("online",flush);
 window.addEventListener("hashchange",function(){if(U)route()});curUI();boot();
 if("serviceWorker" in navigator)window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})});
