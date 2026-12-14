@@ -19,3 +19,20 @@ self.addEventListener("fetch", function (e) {
     return caches.match(r).then(function (m) { return m || (r.mode === "navigate" ? caches.match("index.html") : Response.error()); });
   }));
 });
+
+// Уведомления (push): мут, блокировки, сообщения администратора.
+self.addEventListener("push", function (e) {
+  var d = {};
+  try { d = e.data ? e.data.json() : {}; } catch (x) { try { d = { body: e.data.text() }; } catch (y) {} }
+  var opt = { body: d.body || "", icon: "icons/icon-192.png", badge: "icons/icon-192.png", data: { url: d.url || "./" } };
+  if (d.tag) opt.tag = d.tag;
+  e.waitUntil(self.registration.showNotification(d.title || "Заказы", opt));
+});
+self.addEventListener("notificationclick", function (e) {
+  e.notification.close();
+  var u = new URL((e.notification.data && e.notification.data.url) || "./", self.registration.scope).href;
+  e.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(function (cs) {
+    for (var i = 0; i < cs.length; i++) { if ("focus" in cs[i]) return cs[i].focus(); }
+    return self.clients.openWindow(u);
+  }));
+});
