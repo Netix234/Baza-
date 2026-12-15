@@ -1,7 +1,7 @@
 {
   "id": "./admin.html",
-  "name": "Админ-панель",
-  "short_name": "Админ",
+  "name": "SKAYPEX Админ",
+  "short_name": "SKAYPEX",
   "description": "Панель менеджеров: должности, звонки, смены, логи",
   "lang": "ru",
   "start_url": "./admin.html",

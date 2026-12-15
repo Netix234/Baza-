@@ -1,5 +1,5 @@
 // Офлайн-кэш: сеть в приоритете, кэш — запасной вариант.
-var CACHE = "baza-v2-work-sessions";
+var CACHE = "baza-v5-skaypex";
 var SHELL = ["./", "index.html", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png"];
 self.addEventListener("install", function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(SHELL); }).then(function () { return self.skipWaiting(); }));
@@ -26,7 +26,7 @@ self.addEventListener("push", function (e) {
   try { d = e.data ? e.data.json() : {}; } catch (x) { try { d = { body: e.data.text() }; } catch (y) {} }
   var opt = { body: d.body || "", icon: "icons/icon-192.png", badge: "icons/icon-192.png", data: { url: d.url || "./" } };
   if (d.tag) opt.tag = d.tag;
-  e.waitUntil(self.registration.showNotification(d.title || "Заказы", opt));
+  e.waitUntil(self.registration.showNotification(d.title || "SKAYPEX", opt));
 });
 self.addEventListener("notificationclick", function (e) {
   e.notification.close();
