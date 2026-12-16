@@ -523,5 +523,45 @@ function kb(){var k=Math.max(0,window.innerHeight-vv.height-vv.offsetTop);root.s
 vv.addEventListener("resize",kb);vv.addEventListener("scroll",kb)}
 })();
 </script>
+<!-- ===== Новогоднее оформление: снег и украшения аватарок. Чтобы убрать, удалите блок до "конец" ===== -->
+<style id="newyear-styles">
+#snow{position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:9600}
+/* елочка на аватарке в шапке и в личном кабинете */
+#me:not(:empty)::after{content:"";position:absolute;width:17px;height:17px;left:calc(50% + 3px);top:15px;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cg%20stroke%3D%22%23fff%22%20stroke-width%3D%221%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20fill%3D%22%238b5a2b%22%20d%3D%22M10%2018h4v5h-4z%22/%3E%3Cpath%20fill%3D%22%2315803d%22%20d%3D%22M12%203l6%207h-3l5%206h-4l5%204H3l5-4H4l5-6H6z%22/%3E%3C/g%3E%3Cpath%20fill%3D%22%23facc15%22%20d%3D%22M12%200l1.2%202.4%202.6.4-1.9%201.8.5%202.6L12%206l-2.4%201.2.5-2.6-1.9-1.8%202.6-.4z%22/%3E%3Ccircle%20cx%3D%2210%22%20cy%3D%2212%22%20r%3D%221.3%22%20fill%3D%22%23ef4444%22/%3E%3Ccircle%20cx%3D%2214%22%20cy%3D%2215%22%20r%3D%221.3%22%20fill%3D%22%23facc15%22/%3E%3Ccircle%20cx%3D%229%22%20cy%3D%2218%22%20r%3D%221.3%22%20fill%3D%22%2338bdf8%22/%3E%3C/svg%3E") center/contain no-repeat;pointer-events:none}
+@media(max-width:760px){#me:not(:empty)::after{top:13px}}
+#pav{display:block;position:relative;flex:none}
+#pav::after{content:"";position:absolute;width:34px;height:34px;right:-8px;bottom:-4px;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cg%20stroke%3D%22%23fff%22%20stroke-width%3D%221%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20fill%3D%22%238b5a2b%22%20d%3D%22M10%2018h4v5h-4z%22/%3E%3Cpath%20fill%3D%22%2315803d%22%20d%3D%22M12%203l6%207h-3l5%206h-4l5%204H3l5-4H4l5-6H6z%22/%3E%3C/g%3E%3Cpath%20fill%3D%22%23facc15%22%20d%3D%22M12%200l1.2%202.4%202.6.4-1.9%201.8.5%202.6L12%206l-2.4%201.2.5-2.6-1.9-1.8%202.6-.4z%22/%3E%3Ccircle%20cx%3D%2210%22%20cy%3D%2212%22%20r%3D%221.3%22%20fill%3D%22%23ef4444%22/%3E%3Ccircle%20cx%3D%2214%22%20cy%3D%2215%22%20r%3D%221.3%22%20fill%3D%22%23facc15%22/%3E%3Ccircle%20cx%3D%229%22%20cy%3D%2218%22%20r%3D%221.3%22%20fill%3D%22%2338bdf8%22/%3E%3C/svg%3E") center/contain no-repeat;pointer-events:none}
+/* новогодняя шапка на логотипе */
+.logo span,#auth h1>span{position:relative}
+.logo span::after,#auth h1>span::after{content:"";position:absolute;width:22px;height:18px;left:-9px;top:-9px;transform:rotate(-25deg);background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2020%22%3E%3Cpath%20fill%3D%22%23dc2626%22%20d%3D%22M3%2015C5%206%2011%201%2017%203c3%201%204%204%204%208l-3-3c0%203%200%205%201%207z%22/%3E%3Crect%20x%3D%221%22%20y%3D%2213%22%20width%3D%2220%22%20height%3D%226%22%20rx%3D%223%22%20fill%3D%22%23fff%22%20stroke%3D%22%23cbd5e1%22%20stroke-width%3D%22.6%22/%3E%3Ccircle%20cx%3D%2220.5%22%20cy%3D%2211.5%22%20r%3D%223%22%20fill%3D%22%23fff%22%20stroke%3D%22%23cbd5e1%22%20stroke-width%3D%22.6%22/%3E%3C/svg%3E") center/contain no-repeat;pointer-events:none}
+</style>
+<script id="newyear-script">
+(function(){
+var KEY="snow_off",off=false;
+try{var s=localStorage.getItem(KEY);off=s===null?matchMedia("(prefers-reduced-motion: reduce)").matches:s==="1"}catch(e){}
+var c=document.createElement("canvas");c.id="snow";c.setAttribute("aria-hidden","true");document.body.appendChild(c);
+var x=c.getContext("2d"),F=[],W=0,H=0,raf=0,last=0;
+function rnd(a,b){return a+Math.random()*(b-a)}
+function flake(y){return{x:rnd(0,W),y:y,r:rnd(1,3.2),v:rnd(25,70),p:rnd(0,6.28),a:rnd(.5,.95)}}
+function size(){var d=window.devicePixelRatio||1;W=window.innerWidth;H=window.innerHeight;c.width=W*d;c.height=H*d;x.setTransform(d,0,0,d,0,0);
+var n=Math.min(160,Math.round(W/9));while(F.length<n)F.push(flake(rnd(0,H)));F.length=n}
+function color(){var t=document.documentElement.getAttribute("data-theme");var dark=t==="dark"||(t!=="light"&&matchMedia("(prefers-color-scheme: dark)").matches);return dark?"#fff":"#8fb4e8"}
+function draw(now){var dt=Math.min((now-last)/1000,.05)||0;last=now;x.clearRect(0,0,W,H);x.fillStyle=color();
+F.forEach(function(f){f.y+=f.v*dt;f.p+=dt;f.x+=Math.sin(f.p)*12*dt;if(f.y>H+4){var n=flake(-4);f.x=n.x;f.y=n.y}
+x.globalAlpha=f.a;x.beginPath();x.arc(f.x,f.y,f.r,0,6.28);x.fill()});x.globalAlpha=1;raf=requestAnimationFrame(draw)}
+function apply(){cancelAnimationFrame(raf);c.style.display=off?"none":"";if(!off){size();last=performance.now();raf=requestAnimationFrame(draw)}}
+window.addEventListener("resize",function(){if(!off)size()});
+/* переключатель в личном кабинете (над кнопкой «Сохранить») */
+var pp=document.getElementById("pp");
+function addSwitch(){var save=document.getElementById("psave");if(!save||document.getElementById("snow-sw"))return;
+var l=document.createElement("label");l.style.cssText="display:flex;align-items:center;gap:8px;color:var(--tx);cursor:pointer;margin-top:14px";
+l.innerHTML='<input id="snow-sw" type="checkbox" style="width:auto;margin:0"> \u2744\uFE0F Падающий снег';
+pp.insertBefore(l,save.previousElementSibling);var i=l.firstChild;i.checked=!off;
+i.onchange=function(){off=!i.checked;try{localStorage.setItem(KEY,off?"1":"0")}catch(e){}apply()}}
+if(pp)new MutationObserver(addSwitch).observe(pp,{childList:true});
+apply();
+})();
+</script>
+<!-- ===== конец новогоднего оформления ===== -->
 </body>
 </html>
