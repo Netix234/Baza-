@@ -318,9 +318,17 @@ function cbPoll(){if(ADM)return;cbCheck();if(!window.__cbT)window.__cbT=setInter
 document.addEventListener("visibilitychange",function(){if(!document.hidden)cbCheck()});
 function addCallModal(done){
 if(limitedRole())return;
-modal("Добавить звонок",'<label>Название компании</label><input id="cn" placeholder="ООО «Название»"><label>Номер телефона</label><input id="cp" type="tel" placeholder="+380 ..."><label>Ссылка на сайт (если есть)</label><input id="cu" placeholder="example.com"><label>Описание</label><textarea id="cd"></textarea><br><button class="btn p" id="ca">'+ic("plus",16)+' Добавить</button>');
+modal("Добавить звонок",'<label>Название компании</label><input id="cn" placeholder="ООО «Название»"><label>Номер телефона</label><input id="cp" type="tel" placeholder="+380 ..."><label>Ссылка на сайт (если есть)</label><input id="cu" placeholder="example.com"><label>Описание</label><textarea id="cd"></textarea><div id="cdup"></div><br><button class="btn p" id="ca">'+ic("plus",16)+' Добавить</button>');
 document.getElementById("cn").focus();
-document.getElementById("ca").onclick=function(){if(limitedRole())return;var p=$v("cp").trim();if(!p){alert("Введите номер телефона");return}C.push({id:Date.now().toString(36),company:$v("cn").trim(),phone:p,url:$v("cu").trim(),desc:$v("cd").trim(),called:false,created:Date.now()});sv("calls",C);closeModal();done()}}
+function dupKey(p){var d=String(p||"").replace(/\D/g,"");return d.length>9?d.slice(-9):d}
+function addNow(p){C.push({id:Date.now().toString(36),company:$v("cn").trim(),phone:p,url:$v("cu").trim(),desc:$v("cd").trim(),called:false,created:Date.now()});sv("calls",C);closeModal();done()}
+document.getElementById("ca").onclick=function(){if(limitedRole())return;var p=$v("cp").trim();if(!p){alert("Введите номер телефона");return}
+var k=dupKey(p),ex=k?C.filter(function(x){return dupKey(x.phone)===k})[0]:null;
+if(!ex){addNow(p);return}
+var bx=document.getElementById("cdup"),ab=document.getElementById("ca");ab.style.display="none";
+bx.innerHTML='<div class="banner" style="animation:none;margin:12px 0 0;display:block"><b>Такой номер уже есть в базе</b><div style="margin-top:4px;font-weight:400">'+esc(ex.phone)+(ex.company?' · '+esc(ex.company):'')+'<br>Статус: <b>'+esc(STN[stOf(ex)])+'</b></div></div><div style="display:flex;gap:8px;margin-top:10px"><button class="btn" id="cdn" style="flex:1">Отменить</button><button class="btn p" id="cdy" style="flex:1">Всё равно добавить</button></div>';
+document.getElementById("cdn").onclick=function(){bx.innerHTML="";ab.style.display=""};
+document.getElementById("cdy").onclick=function(){if(limitedRole())return;addNow(p)}}}
 
 function viewCalls(k){
 k=k?parseInt(k):0;
